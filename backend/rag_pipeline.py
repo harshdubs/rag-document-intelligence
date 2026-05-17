@@ -7,6 +7,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
 import os
+from langchain_huggingface import HuggingFaceEmbeddings
 
 def load_and_split_pdf(pdf_path):
 
@@ -19,8 +20,9 @@ def load_and_split_pdf(pdf_path):
     return chunks
 
 def create_vectorstore(chunks):
+    
     embeddings = HuggingFaceEmbeddings(model_name ="all-MiniLM-L6-v2")
-    vectorstore = Chroma.from_documents(chunks, embeddings)
+    vectorstore = Chroma.from_documents(chunks, embeddings,persist_directory = "/app/chroma_db")
     return vectorstore
 
 def get_qa_chain(vectorstore):
@@ -48,6 +50,7 @@ def answer_question(chain, question):
     return response
 
 if __name__ == "__main__":
+    
     chunks = load_and_split_pdf("/workspaces/rag-document-intelligence/backend/tiaportal.pdf")
     vectorstore = create_vectorstore(chunks)
     chain = get_qa_chain(vectorstore)

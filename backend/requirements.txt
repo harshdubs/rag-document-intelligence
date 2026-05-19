@@ -11,3 +11,7 @@ python-multipart
 pypdf
 chromadb
 sentence-transformers
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+transformers==4.40.0
+sentence-transformers==2.7.0

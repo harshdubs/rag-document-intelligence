@@ -16,3 +16,4 @@ transformers
 sentence-transformers
 langchain-pinecone
 pinecone
+gradio>=4.0.0

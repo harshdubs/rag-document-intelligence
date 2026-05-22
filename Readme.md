@@ -1,44 +1,61 @@
-# RAG Document Intelligence System
+# RAG Document Intelligence
 
-A production-grade Retrieval Augmented Generation (RAG) system that lets you chat with any PDF document using natural language.
+A production-grade RAG (Retrieval Augmented Generation) system that lets you chat with any PDF document using natural language. Upload a PDF, ask questions, and get context-aware answers with conversation memory.
 
-## Architecture
-- **LangChain** — document loading, chunking, RAG pipeline
-- **ChromaDB** — vector database for storing embeddings
-- **HuggingFace** — sentence-transformers for text embeddings
-- **Groq LLM** — llama-3.1-8b-instant for answer generation
-- **FastAPI** — production REST API backend
-- **React + Vite** — modern frontend UI
-- **Docker + docker-compose** — containerized deployment
+## 🔴 Live Demo
+- 🤗 HuggingFace Space: https://harshdubs-rag-document-intelligence.hf.space
+- 📡 API Backend: https://rag-document-intelligence-production-9c6c.up.railway.app
 
-## RAG Pipeline
-1. **Ingestion** — PDF loaded → split into chunks → embedded → stored in ChromaDB
-2. **Retrieval** — question embedded → similar chunks found in ChromaDB
-3. **Generation** — chunks + question sent to LLM → answer returned
+## 🏗️ Architecture
+PDF → PyPDFLoader → RecursiveCharacterTextSplitter (500 chunk, 50 overlap) → HuggingFaceEmbeddings (all-MiniLM-L6-v2) → Pinecone VectorDB → Groq llama-3.1-8b-instant → Answer
 
-## Project Structure
-rag-document-intelligence/
-├── backend/
-│   ├── rag_pipeline.py      # core RAG logic
-│   ├── api.py               # FastAPI endpoints
-│   ├── requirements.txt
-│   └── Dockerfile
-├── frontend/
-│   ├── src/
-│   └── Dockerfile
-├── docker-compose.yml
-└── README.md
+## 🛠️ Tech Stack
+| Technology | Purpose |
+|---|---|
+| FastAPI | REST API backend with /upload and /ask endpoints |
+| LangChain | RAG pipeline orchestration and LCEL chain |
+| Pinecone | Cloud vector database for storing embeddings |
+| HuggingFace | sentence-transformers for text embeddings |
+| Groq | LLM inference with llama-3.1-8b-instant |
+| Gradio | Frontend demo UI hosted on HuggingFace Spaces |
+| Docker | Containerized backend deployment |
 
-## Setup
+## 📡 API Endpoints
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /health | Health check |
+| POST | /upload | Upload PDF, builds vectorstore and QA chain |
+| POST | /ask | Takes question, returns answer with conversation memory |
+
+## ⚙️ Local Setup
+
 ```bash
-# Backend
-pip install -r backend/requirements.txt
-uvicorn backend.api:app --reload
+# Clone the repo
+git clone https://github.com/harshdubs/rag-document-intelligence
+cd rag-document-intelligence
 
-# Frontend
-cd frontend
-npm install
-npm run dev
+# Create and activate virtual environment
+py -3.12 -m venv venv
+.\venv\Scripts\Activate.ps1
+
+# Install dependencies
+pip install -r backend/requirements.txt
+pip install gradio
+
+# Set environment variables
+cp .env.example .env
+# Add your GROQ_API_KEY and PINECONE_API_KEY to .env
+
+# Run backend
+cd backend
+uvicorn api:app --reload
+
+# Run frontend (separate terminal)
+python frontend/app.py
 ```
 
-## Environment Variables
+## 🔑 Environment Variables
+```
+GROQ_API_KEY=your_groq_api_key
+PINECONE_API_KEY=your_pinecone_api_key
+```
